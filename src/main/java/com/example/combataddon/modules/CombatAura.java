@@ -4,8 +4,8 @@ import com.example.combataddon.CombatAddon;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Module;
-import meteordevelopment.meteorclient.utils.entity.TargetUtils;
 import meteordevelopment.meteorclient.utils.player.Rotations;
+import meteordevelopment.meteorclient.utils.entity.TargetUtils;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
@@ -43,13 +43,13 @@ public class CombatAura extends Module {
 
         if (attackTimer > 0) { attackTimer--; return; }
 
-        Entity target = TargetUtils.get(target -> target instanceof PlayerEntity
-            && target != mc.player && mc.player.distanceTo(target) <= range.get(), null);
+        Entity enemy = TargetUtils.get(entity -> entity instanceof PlayerEntity
+            && entity != mc.player && mc.player.distanceTo(entity) <= range.get());
 
-        if (target == null) return;
+        if (enemy == null) return;
 
         if (rotate.get()) {
-            float[] angles = Rotations.getAngles(target);
+            float[] angles = Rotations.getAngles(enemy);
             float yaw = angles[0], pitch = angles[1];
 
             if (humanized.get()) {
@@ -57,14 +57,14 @@ public class CombatAura extends Module {
                 float curPitch = mc.player.getPitch();
                 yaw = curYaw + (yaw - curYaw) * 0.3f;
                 pitch = curPitch + (pitch - curPitch) * 0.3f;
-                yaw = Math.round(yaw / (float) gcdStep.get()) * (float) gcdStep.get();
-                pitch = Math.round(pitch / (float) gcdStep.get()) * (float) gcdStep.get();
+                yaw = Math.round(yaw / gcdStep.get().floatValue()) * gcdStep.get().floatValue();
+                pitch = Math.round(pitch / gcdStep.get().floatValue()) * gcdStep.get().floatValue();
             }
             Rotations.rotate(yaw, pitch);
         }
 
         if (mc.player.getAttackCooldownProgress(0.5f) >= 1.0f) {
-            mc.interactionManager.attackEntity(mc.player, target);
+            mc.interactionManager.attackEntity(mc.player, enemy);
             mc.player.swingHand(mc.player.getActiveHand());
             attackTimer = attackDelay.get();
         }
