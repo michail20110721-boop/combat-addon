@@ -34,17 +34,17 @@ public class TargetFollow extends Module {
     private void onTick(TickEvent.Post event) {
         if (mc.player == null || mc.world == null) return;
 
-        Entity target = TargetUtils.get(t -> t instanceof PlayerEntity
-            && t != mc.player && mc.player.distanceTo(t) <= followRange.get(), null);
+        Entity enemy = TargetUtils.get(entity -> entity instanceof PlayerEntity
+            && entity != mc.player && mc.player.distanceTo(entity) <= followRange.get());
 
-        if (target == null) return;
+        if (enemy == null) return;
 
-        Vec3d targetPos = target.getPos();
-        Vec3d playerPos = mc.player.getPos();
+        Vec3d targetPos = new Vec3d(enemy.getX(), enemy.getY(), enemy.getZ());
+        Vec3d playerPos = new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ());
         double dist = playerPos.distanceTo(targetPos);
 
         if (rotate.get()) {
-            float[] angles = Rotations.getAngles(target);
+            float[] angles = Rotations.getAngles(enemy);
             float curYaw = mc.player.getYaw();
             float curPitch = mc.player.getPitch();
             Rotations.rotate(
