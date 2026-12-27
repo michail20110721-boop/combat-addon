@@ -11,9 +11,13 @@ public class CombatAddon extends MeteorAddon {
 
     @Override
     public void onInitialize() {
-        Modules.registerCategory(CATEGORY);
         Modules.get().add(new CombatAura());
         Modules.get().add(new TargetFollow());
+    }
+
+    @Override
+    public void onRegisterCategories() {
+        Modules.registerCategory(CATEGORY);
     }
 
     @Override
