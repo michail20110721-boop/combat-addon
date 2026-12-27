@@ -51,9 +51,8 @@ public class CombatAura extends Module {
         if (enemy == null) return;
 
         if (rotate.get()) {
-            float yaw = Rotations.getYaw(enemy);
-            float pitch = Rotations.getPitch(enemy);
-
+            float yaw = (float) Rotations.getYaw(enemy);
+float pitch = (float) Rotations.getPitch(enemy);
             if (humanized.get()) {
                 float curYaw = mc.player.getYaw();
                 float curPitch = mc.player.getPitch();
