@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "combataddon",
+  "version": "1.0.0",
+  "name": "Combat Addon",
+  "description": "KillAura + Follow with anticheat bypass.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": ["com.example.combataddon.CombatAddon"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.2",
+    "minecraft": "1.21.11",
+    "meteor-client": "*"
+  }
+}
