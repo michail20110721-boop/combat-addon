@@ -4,6 +4,7 @@ import com.example.combataddon.CombatAddon;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.utils.entity.SortPriority;
 import meteordevelopment.meteorclient.utils.entity.TargetUtils;
 import meteordevelopment.meteorclient.utils.player.Rotations;
 import meteordevelopment.orbit.EventHandler;
@@ -35,7 +36,8 @@ public class TargetFollow extends Module {
         if (mc.player == null || mc.world == null) return;
 
         Entity enemy = TargetUtils.get(entity -> entity instanceof PlayerEntity
-            && entity != mc.player && mc.player.distanceTo(entity) <= followRange.get());
+            && entity != mc.player && mc.player.distanceTo(entity) <= followRange.get(),
+            SortPriority.LowestDistance);
 
         if (enemy == null) return;
 
@@ -44,12 +46,13 @@ public class TargetFollow extends Module {
         double dist = playerPos.distanceTo(targetPos);
 
         if (rotate.get()) {
-            float[] angles = Rotations.getAngles(enemy);
+            float yaw = Rotations.getYaw(enemy);
+            float pitch = Rotations.getPitch(enemy);
             float curYaw = mc.player.getYaw();
             float curPitch = mc.player.getPitch();
             Rotations.rotate(
-                curYaw + (angles[0] - curYaw) * 0.25f,
-                curPitch + (angles[1] - curPitch) * 0.25f
+                curYaw + (yaw - curYaw) * 0.25f,
+                curPitch + (pitch - curPitch) * 0.25f
             );
         }
 
