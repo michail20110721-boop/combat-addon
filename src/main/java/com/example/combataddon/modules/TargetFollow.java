@@ -1,0 +1,70 @@
+package com.example.combataddon.modules;
+
+import com.example.combataddon.CombatAddon;
+import meteordevelopment.meteorclient.events.world.TickEvent;
+import meteordevelopment.meteorclient.settings.*;
+import meteordevelopment.meteorclient.systems.modules.Module;
+import meteordevelopment.meteorclient.utils.entity.TargetUtils;
+import meteordevelopment.meteorclient.utils.player.Rotations;
+import meteordevelopment.orbit.EventHandler;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.Vec3d;
+
+public class TargetFollow extends Module {
+    private final SettingGroup sgGeneral = settings.getDefaultGroup();
+
+    private final Setting<Double> followRange = sgGeneral.add(new DoubleSetting.Builder()
+        .name("follow-range").defaultValue(10.0).min(2).max(30).build());
+
+    private final Setting<Double> stopDistance = sgGeneral.add(new DoubleSetting.Builder()
+        .name("stop-distance").description("Distance to stop at.").defaultValue(2.5).min(1).max(5).build());
+
+    private final Setting<Boolean> rotate = sgGeneral.add(new BoolSetting.Builder()
+        .name("rotate").defaultValue(true).build());
+
+    private final MinecraftClient mc = MinecraftClient.getInstance();
+
+    public TargetFollow() {
+        super(CombatAddon.CATEGORY, "target-follow", "Follows and keeps distance from target.");
+    }
+
+    @EventHandler
+    private void onTick(TickEvent.Post event) {
+        if (mc.player == null || mc.world == null) return;
+
+        Entity target = TargetUtils.get(t -> t instanceof PlayerEntity
+            && t != mc.player && mc.player.distanceTo(t) <= followRange.get(), null);
+
+        if (target == null) return;
+
+        Vec3d targetPos = target.getPos();
+        Vec3d playerPos = mc.player.getPos();
+        double dist = playerPos.distanceTo(targetPos);
+
+        if (rotate.get()) {
+            float[] angles = Rotations.getAngles(target);
+            float curYaw = mc.player.getYaw();
+            float curPitch = mc.player.getPitch();
+            Rotations.rotate(
+                curYaw + (angles[0] - curYaw) * 0.25f,
+                curPitch + (angles[1] - curPitch) * 0.25f
+            );
+        }
+
+        if (dist > stopDistance.get()) {
+            Vec3d dir = targetPos.subtract(playerPos).normalize();
+            mc.player.setVelocity(
+                mc.player.getVelocity().x + dir.x * 0.1,
+                mc.player.getVelocity().y,
+                mc.player.getVelocity().z + dir.z * 0.1
+            );
+        }
+    }
+
+    @Override
+    public void onDeactivate() {
+        if (mc.player != null) mc.player.setVelocity(0, 0, 0);
+    }
+}
