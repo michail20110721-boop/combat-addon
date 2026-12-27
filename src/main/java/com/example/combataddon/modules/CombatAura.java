@@ -4,8 +4,9 @@ import com.example.combataddon.CombatAddon;
 import meteordevelopment.meteorclient.events.world.TickEvent;
 import meteordevelopment.meteorclient.settings.*;
 import meteordevelopment.meteorclient.systems.modules.Module;
-import meteordevelopment.meteorclient.utils.player.Rotations;
+import meteordevelopment.meteorclient.utils.entity.SortPriority;
 import meteordevelopment.meteorclient.utils.entity.TargetUtils;
+import meteordevelopment.meteorclient.utils.player.Rotations;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
@@ -44,13 +45,14 @@ public class CombatAura extends Module {
         if (attackTimer > 0) { attackTimer--; return; }
 
         Entity enemy = TargetUtils.get(entity -> entity instanceof PlayerEntity
-            && entity != mc.player && mc.player.distanceTo(entity) <= range.get());
+            && entity != mc.player && mc.player.distanceTo(entity) <= range.get(),
+            SortPriority.LowestDistance);
 
         if (enemy == null) return;
 
         if (rotate.get()) {
-            float[] angles = Rotations.getAngles(enemy);
-            float yaw = angles[0], pitch = angles[1];
+            float yaw = Rotations.getYaw(enemy);
+            float pitch = Rotations.getPitch(enemy);
 
             if (humanized.get()) {
                 float curYaw = mc.player.getYaw();
