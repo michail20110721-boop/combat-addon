@@ -46,8 +46,8 @@ public class TargetFollow extends Module {
         double dist = playerPos.distanceTo(targetPos);
 
         if (rotate.get()) {
-            float yaw = Rotations.getYaw(enemy);
-            float pitch = Rotations.getPitch(enemy);
+           float yaw = (float) Rotations.getYaw(enemy);
+float pitch = (float) Rotations.getPitch(enemy);
             float curYaw = mc.player.getYaw();
             float curPitch = mc.player.getPitch();
             Rotations.rotate(
